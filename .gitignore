@@ -1,0 +1,6 @@
+# intermediate meshes and previews the sculpt scripts write
+sculpt/out/*
+!sculpt/out/.gitkeep
+__pycache__/
+.DS_Store
+.claude/

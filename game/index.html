@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Frontpoint ice climb</title>
+<meta name="claude:search" content="Frontpoint is a first-person 3D ice climbing game. Hold the left and right mouse buttons, keys, triggers or taps to swing two ice picks up a frozen north face, leap rock belts, dodge falling ice, brace for jets and hide from a searchlight. It has a six-climb story campaign, gear upgrades, medals, endless free solo, and weather toggles for snowfall, wind, fog, heavy cloud and lightning. Lifelike graphics made entirely in code: a fully geared climbing partner, glassy water ice, broken rock and mountain skies. Similar to a shooter's ice climbing mission.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Extra+Condensed:wght@600;800&family=Saira:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#f3f9fc;--deep:#0b2a3b;--rope:#ff4a26;--ice:#bfe6f5;--safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:#12384c;color:var(--ink);font:16px/1.5 Saira,"Avenir Next Condensed",sans-serif;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+h1,h2,h3,.big{font-family:"Saira Extra Condensed","Avenir Next Condensed",Impact,sans-serif;font-weight:800;line-height:.95;margin:0}
+p{margin:0}
+[hidden]{display:none!important}
+button{font:600 17px/1 Saira,sans-serif;color:var(--ink);background:#0b2a3bd9;border:0;min-height:46px;padding:12px 20px;border-radius:4px;cursor:pointer;touch-action:manipulation}
+#map button:not(.go),.card button:not(.go){background:#1d5472}
+button:hover,#map button:not(.go):hover,.card button:not(.go):hover{background:#2a6c8f}
+button.go{background:var(--rope);color:#210700}button.go:hover{background:#ff6b4c}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.scr{position:fixed;inset:0;z-index:10;overflow-y:auto;padding:calc(28px + var(--safe-t)) max(5vw,18px) calc(28px + var(--safe-b))}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#title{display:flex;flex-direction:column;justify-content:flex-end;gap:16px;background:linear-gradient(0deg,#0b2a3be6 0,#0b2a3b99 32%,#0b2a3b00 68%)}
+#title h1{font-size:clamp(76px,15vw,190px);line-height:.98;letter-spacing:-.01em;margin-bottom:-.02em}
+#title p{max-width:46ch;font-size:17px}
+#map{background:#0b2a3b}
+#map .in{max-width:1180px;margin:auto;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:start}
+#map header{grid-column:1/-1;display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+#map h2{font-size:48px}
+#face{width:100%;height:auto;display:block;border-radius:6px;background:#7fb9d4}
+#face g.n{cursor:pointer}#face g.n text{font:800 21px "Saira Extra Condensed",sans-serif;fill:#0b2a3b}#face g.lock{opacity:.5;cursor:default}
+#info h3{font-size:40px;margin-bottom:10px}#info p{max-width:60ch}
+.stats{display:flex;gap:26px;margin:16px 0;flex-wrap:wrap}.stats div{font-size:14px;color:var(--ice)}.stats b{display:block;font:800 30px/1 "Saira Extra Condensed",sans-serif;color:var(--ink)}
+.med{list-style:none;margin:0 0 18px;padding:0}.med li{padding:5px 0 5px 28px;position:relative;color:#a9c8d6}.med li::before{content:"";position:absolute;left:2px;top:10px;width:13px;height:13px;border:2px solid #6f9db2;transform:rotate(45deg)}.med li.on{color:var(--ink)}.med li.on::before{background:var(--rope);border-color:var(--rope)}
+#gear{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:4px 32px}
+#gear h3{grid-column:1/-1;font-size:32px;margin-bottom:6px}
+#gear div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:10px 0;border-top:1px solid #2c5a70}
+#gear small{font-size:14px;color:var(--ice);display:block}
+.card{background:#0b2a3bf0;padding:28px;border-radius:6px;max-width:470px;margin:auto;display:grid;gap:16px}
+.card h2{font-size:52px}
+.mid{display:grid;place-items:center;background:#0b2a3b66}
+#result{display:grid;align-items:end;justify-items:start}#result .card{margin:0;background:#0b2a3bd9;max-width:520px}
+#result .med{margin:0}
+label.opt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;min-height:44px}
+select,input[type=range]{font:16px Saira,sans-serif;color:var(--ink);background:#164a64;border:0;border-radius:4px;min-height:44px;padding:6px 10px;accent-color:var(--rope);max-width:190px}
+input[type=checkbox]{width:26px;height:26px;accent-color:var(--rope)}
+#keys{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;font-size:15px}#keys b{color:var(--ice)}
+#weather{display:grid;align-items:end;justify-items:start;padding-top:calc(12px + var(--safe-t))}#weather .card{margin:0;width:min(430px,100%);background:#0b2a3bdb;gap:18px}
+#wxs{display:grid;gap:6px}
+button.wx{display:grid;grid-template-columns:32px minmax(0,1fr) 50px;gap:14px;align-items:center;text-align:left;width:100%;min-height:58px;padding:8px 14px}
+.card button.wx{background:#133f57}.card button.wx:hover{background:#1d5472}.card button.wx[aria-checked=true]{background:#1f5f80}
+.wx i{display:block;height:32px;color:#8fb9cb}.wx svg{width:32px;height:32px;display:block}.wx[aria-checked=true] i{color:#fff}
+.wx b{display:block;font-weight:600;line-height:1.3}.wx small{display:block;font:400 14px/1.35 Saira,sans-serif;color:var(--ice)}
+.wx u{width:50px;height:28px;border-radius:14px;background:#0b2a3b;position:relative;transition:background .18s}.wx u::after{content:"";position:absolute;left:4px;top:4px;width:20px;height:20px;border-radius:50%;background:#8fb9cb;transition:transform .18s,background .18s}
+.wx[aria-checked=true] u{background:var(--rope)}.wx[aria-checked=true] u::after{transform:translateX(22px);background:#fff}
+.wx[data-w=story]{grid-template-columns:minmax(0,1fr) 50px;margin-bottom:8px}.wx[data-w=story] i{display:none}
+#wxs.auto .wx:not([data-w=story]) u{opacity:.55}
+@media(max-height:640px) and (min-width:640px){#weather .card{width:min(780px,100%);max-width:none;gap:12px;padding:18px}#weather h2{font-size:36px}#wxs{grid-template-columns:1fr 1fr}.wx[data-w=story]{margin:0}button.wx{min-height:52px}}
+@media(max-height:480px) and (min-width:640px){#wxs{grid-template-columns:repeat(3,1fr)}.wx small{display:none}button.wx{grid-template-columns:26px minmax(0,1fr) 50px;gap:10px;padding:8px 12px}.wx i,.wx svg{width:26px;height:26px}}
+@media(max-width:520px){#weather .card{padding:18px;gap:12px}#weather h2{font-size:38px}button.wx{min-height:52px;padding:6px 12px}}
+@media(prefers-reduced-motion:reduce){.wx u,.wx u::after{transition:none}}
+/* HUD */
+#toast{position:absolute;left:50%;bottom:calc(150px + var(--safe-b));transform:translateX(-50%);font:600 19px/1 Saira,sans-serif;background:#0b2a3bd9;padding:12px 18px;border-radius:4px;white-space:nowrap}
+#hud{position:fixed;inset:0;z-index:5;pointer-events:none;background:linear-gradient(0deg,#0a0f1299 0,#0a0f1200 20%);text-shadow:0 1px 5px #04131cb3}
+#frost{position:absolute;inset:0;opacity:0;background-size:100% 100%}
+#hurt{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at center,#ff4a2600 45%,#c4200bcc 110%)}
+#fade{position:fixed;inset:0;z-index:7;background:#fff;opacity:0;pointer-events:none}
+.mk{position:absolute;left:0;top:0;width:24px;height:24px;margin:-12px 0 0 -12px;opacity:.8}
+.min #grip,.min #alt,.min #kit,.min #flow{display:none}
+.mk circle{fill:none;stroke:#fff;stroke-width:2.2}.mk .bg{stroke:#04131c66;stroke-width:4;fill:#04131c40}.mk text{font:800 15px "Saira Extra Condensed",sans-serif;fill:#fff;text-anchor:middle}
+.mk path{stroke:#fff;stroke-width:4;display:none}.mk.rock circle.fg{stroke:#ff4a26;opacity:.5}.mk.rock path{display:block;stroke:#ff4a26}.mk.rock text{display:none}.mk.brit circle.fg{stroke:#ffd23f}.mk.brit text{fill:#ffd23f}.mk.far{opacity:.4}
+#grip{position:absolute;left:50%;bottom:calc(34px + var(--safe-b));transform:translateX(-50%);width:min(320px,52vw);text-align:center;font-size:14px}
+#grip .bar{height:9px;background:#04131c99;border-radius:5px;overflow:hidden;margin-top:5px}#grip i{display:block;height:100%;width:100%;background:#fff;transform-origin:0 50%}#grip.low i{background:var(--rope)}
+#alt{position:absolute;right:max(20px,env(safe-area-inset-right,0px));top:16%;height:56%;width:92px}
+#alt .ln{position:absolute;right:4px;top:0;bottom:0;width:3px;background:#ffffff80}
+#alt .me{position:absolute;right:0;transform:translateY(50%);display:flex;align-items:center;gap:8px;white-space:nowrap}#alt .me b{font:800 34px/1 "Saira Extra Condensed",sans-serif}#alt .me::after{content:"";width:11px;height:11px;background:var(--rope);transform:rotate(45deg)}
+#alt .an{position:absolute;right:-1px;width:13px;height:4px;background:var(--ice)}
+#alt .goal{position:absolute;right:0;top:-26px;font-size:14px}
+#kit{position:absolute;left:max(20px,env(safe-area-inset-left,0px));bottom:calc(30px + var(--safe-b));display:flex;gap:20px;font-size:14px}#kit b{display:block;font:800 34px/1 "Saira Extra Condensed",sans-serif}
+#sub{position:absolute;left:50%;bottom:calc(98px + var(--safe-b));transform:translateX(-50%);width:min(620px,84vw);text-align:center;font-size:18px;line-height:1.35}#sub b{color:var(--ice);margin-right:6px}
+#hint{position:absolute;left:50%;top:calc(64px + var(--safe-t));transform:translateX(-50%);width:min(560px,86vw);text-align:center;font:600 19px/1.35 Saira,sans-serif}
+#warn{position:absolute;left:50%;top:27%;transform:translateX(-50%);font:800 clamp(38px,6vw,68px)/1 "Saira Extra Condensed",sans-serif;color:#fff;white-space:nowrap}#warn.hot{color:#ff6a4a}
+#flow{position:absolute;left:50%;bottom:calc(70px + var(--safe-b));transform:translateX(-50%);font-size:14px}
+#fall{position:absolute;top:calc(8px + var(--safe-t));width:44px;height:40px;margin-left:-22px;fill:var(--rope)}
+#eye{position:absolute;left:50%;top:18%;transform:translateX(-50%);width:200px;text-align:center;font-size:14px}#eye div{height:7px;background:#04131c99;border-radius:4px;overflow:hidden}#eye i{display:block;height:100%;background:#ffd23f;width:0}
+#tb{position:fixed;z-index:6;right:16px;bottom:calc(86px + var(--safe-b));display:grid;gap:10px}#tb button{min-width:74px;min-height:62px}
+#pz{position:fixed;z-index:6;left:16px;top:calc(14px + var(--safe-t));opacity:.8}
+#load{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:#12384c;font-size:18px;padding:20px;text-align:center}
+@media(max-width:520px){#hint{width:calc(100vw - 40px);font-size:17px}#alt{top:22%;height:38%}}
+@media(max-width:800px){#map .in{grid-template-columns:minmax(0,1fr)}#sub{bottom:calc(150px + var(--safe-b));font-size:16px}#alt{height:42%}#kit{bottom:calc(76px + var(--safe-b));gap:14px}#flow{bottom:auto;top:calc(33% + var(--safe-t))}.card{padding:22px}.card h2{font-size:42px}}
+</style></head><body>
+<canvas id="c" aria-label="Ice climbing game view"></canvas>
+<div id="hud" hidden>
+ <canvas id="frost" width="640" height="400" style="width:100%;height:100%"></canvas><div id="hurt"></div>
+ <svg class="mk" id="m0" viewBox="0 0 46 46"><circle class="bg" cx="23" cy="23" r="17"/><circle class="fg" cx="23" cy="23" r="17" transform="rotate(-90 23 23)" stroke-dasharray="107"/><path d="M15 15 31 31M31 15 15 31"/><text x="23" y="28">L</text></svg>
+ <svg class="mk" id="m1" viewBox="0 0 46 46"><circle class="bg" cx="23" cy="23" r="17"/><circle class="fg" cx="23" cy="23" r="17" transform="rotate(-90 23 23)" stroke-dasharray="107"/><path d="M15 15 31 31M31 15 15 31"/><text x="23" y="28">R</text></svg>
+ <svg id="fall" viewBox="0 0 44 40" hidden><path d="M22 38 4 12h11V2h14v10h11z"/></svg>
+ <div id="hint" role="status"></div><div id="toast" role="status" hidden></div><div id="warn"></div>
+ <div id="eye" hidden>Light on you<div><i></i></div></div>
+ <div id="alt"><span class="goal"></span><div class="ln"></div><div id="ans"></div><div class="me"><b></b></div></div>
+ <div id="kit"><div><b id="kF"></b>falls left</div><div><b id="kS"></b>ice screws</div><div><b id="kT"></b>time</div></div>
+ <div id="sub"></div><div id="flow"></div>
+ <div id="grip">Grip<div class="bar"><i></i></div></div>
+</div>
+<div id="fade"></div>
+<div id="tb" hidden><button id="tScrew">Screw</button><button id="tLeap" class="go">Leap</button></div>
+<button id="pz" hidden>Pause</button>
+
+<section class="scr" id="title" hidden>
+ <h1>Frontpoint</h1>
+ <p>Two climbers, two picks each, and a north face nobody guards because nobody survives it. Reach the station at the top.</p>
+ <div class="row"><button class="go" id="bPlay">Start climbing</button><button id="bMap">Choose a climb</button><button id="bSolo">Free solo</button><button id="bWx">Weather</button><button id="bOpt">Options and controls</button></div>
+</section>
+<section class="scr" id="map" hidden><div class="in">
+ <header><h2>Mount Karsk, north face</h2><div class="row"><button id="mWx">Weather</button><button id="bBack">Back to title</button></div></header>
+ <svg id="face" viewBox="0 0 600 470"></svg>
+ <div id="info"></div><div id="gear"></div>
+</div></section>
+<section class="scr mid" id="options" hidden><div class="card">
+ <h2>Options</h2>
+ <label class="opt">Pick grip<select id="oGrip"><option value="hold">Hold to hang on</option><option value="latch">Tap to swing</option></select></label>
+ <label class="opt">On-screen display<select id="oHud"><option value="full">Full</option><option value="min">Aim marks only</option></select></label>
+ <label class="opt">Volume<input id="oVol" type="range" min="0" max="100"></label>
+ <label class="opt">Camera shake<input id="oShake" type="checkbox"></label>
+ <div id="keys"><b>Left pick</b><span>Left mouse, A, or left trigger</span><b>Right pick</b><span>Right mouse, D, or right trigger</span><b>Aim</b><span>Move the mouse, or left stick</span><b>Leap</b><span>Space, or pad A</span><b>Ice screw</b><span>F, or pad X. Needs both picks in</span><b>Pause</b><span>Esc or P, or pad Start</span><b>Weather</b><span>1 to 5 while you climb</span><b>Touch</b><span>Tap the ice left or right of centre</span></div>
+ <button class="go" id="oDone">Done</button></div></section>
+<section class="scr" id="weather" hidden><div class="card"><h2>Weather</h2><div id="wxs"></div><button class="go" id="wDone">Done</button></div></section>
+<section class="scr mid" id="pause" hidden><div class="card"><h2>Hanging on</h2><p>Both picks are set. Take your time.</p><button class="go" id="pGo">Keep climbing</button><button id="pRe">Restart climb</button><button id="pWx">Weather</button><button id="pOpt">Options and controls</button><button id="pOut">Leave the wall</button></div></section>
+<section class="scr" id="result" hidden><div class="card"><h2 id="rT"></h2><p id="rP"></p><div class="stats" id="rS" style="margin:0"></div><ul class="med" id="rM"></ul><div class="row"><button class="go" id="rGo">Next climb</button><button id="rRe">Climb it again</button><button id="rMap">Route and gear</button></div></div></section>
+<div id="load">Roping up…</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/levels.js"></script><script src="js/audio.js"></script><script src="js/world.js"></script><script src="js/bake.js"></script><script src="js/weather.js"></script><script src="js/models.js"></script><script src="js/game.js"></script>
+</body></html>
